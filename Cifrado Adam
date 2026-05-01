@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descifrador Secreto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --panel: #111118;
+    --border: #2a2a3a;
+    --green: #00ff88;
+    --green-dim: #00aa55;
+    --red: #ff3355;
+    --text: #c8c8d8;
+    --text-dim: #666680;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 16px;
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(0,255,136,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,51,85,0.04) 0%, transparent 60%);
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    letter-spacing: 6px;
+    color: var(--green);
+    text-shadow: 0 0 30px rgba(0,255,136,0.4);
+    margin-bottom: 4px;
+    animation: flicker 4s infinite;
+  }
+
+  @keyframes flicker {
+    0%,95%,100% { opacity: 1; }
+    96% { opacity: 0.7; }
+    97% { opacity: 1; }
+    98% { opacity: 0.5; }
+    99% { opacity: 1; }
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    position: relative;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    opacity: 0.5;
+  }
+
+  .panel-label {
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: var(--green-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  textarea {
+    width: 100%;
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.1rem;
+    padding: 14px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.2s;
+    letter-spacing: 2px;
+  }
+
+  textarea:focus {
+    border-color: var(--green-dim);
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  button {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    padding: 12px 8px;
+    border: 1px solid;
+    border-radius: 3px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .btn-decode {
+    background: rgba(0,255,136,0.08);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .btn-decode:hover {
+    background: rgba(0,255,136,0.18);
+    box-shadow: 0 0 20px rgba(0,255,136,0.2);
+  }
+
+  .btn-encode {
+    background: rgba(255,51,85,0.08);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .btn-encode:hover {
+    background: rgba(255,51,85,0.18);
+    box-shadow: 0 0 20px rgba(255,51,85,0.2);
+  }
+
+  .btn-clear {
+    background: rgba(255,255,255,0.03);
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+
+  .btn-clear:hover {
+    border-color: var(--text-dim);
+    color: var(--text);
+  }
+
+  .output {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px;
+    min-height: 60px;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    line-height: 1.8;
+    word-break: break-all;
+    transition: color 0.3s;
+  }
+
+  .output.decoded { color: var(--green); }
+  .output.encoded { color: var(--red); }
+  .output.empty { color: var(--text-dim); font-size: 0.8rem; letter-spacing: 2px; }
+
+  .cipher-table {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .cipher-row {
+    background: #0d0d14;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  .cipher-row span {
+    color: var(--text-dim);
+    font-size: 0.65rem;
+  }
+
+  .cipher-row .arrow { color: var(--green-dim); }
+
+  .copy-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text-dim);
+    cursor: pointer;
+    float: right;
+    margin-top: -2px;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { border-color: var(--green-dim); color: var(--green); }
+
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+
+<h1>DESCIFRADOR</h1>
+<p class="subtitle">Cifrado secreto v1.0</p>
+
+<div class="container">
+
+  <div class="panel">
+    <div class="panel-label">// Entrada</div>
+    <textarea id="input" placeholder="Escribe el mensaje aquí..." spellcheck="false"></textarea>
+    <br><br>
+    <div class="buttons">
+      <button class="btn-decode" onclick="process('decode')">⬇ Descifrar</button>
+      <button class="btn-encode" onclick="process('encode')">⬆ Cifrar</button>
+      <button class="btn-clear" onclick="clearAll()">✕ Limpiar</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">// Resultado <button class="copy-btn" onclick="copyResult()">Copiar</button></div>
+    <div class="output empty" id="output">Esperando input...</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">// Tabla de sustitución</div>
+    <div class="cipher-table" id="table"></div>
+  </div>
+
+</div>
+
+<script>
+  const cipher = {
+    'A':'E','B':'D','C':'C','D':'B','E':'A',
+    'F':'J','G':'I','H':'H','I':'G','J':'F',
+    'K':'Ñ','L':'N','M':'M','N':'L','Ñ':'K',
+    'O':'S','P':'R','Q':'Q','R':'P','S':'O',
+    'T':'X','U':'W','V':'V','W':'U','X':'T',
+    'Y':'Z','Z':'Y'
+  };
+
+  // Build reverse cipher (it's symmetric but let's be explicit)
+  const decipher = {};
+  for (const [k,v] of Object.entries(cipher)) decipher[v] = k;
+
+  function process(mode) {
+    const input = document.getElementById('input').value.toUpperCase();
+    const map = mode === 'decode' ? decipher : cipher;
+    
+    let result = '';
+    for (const char of input) {
+      if (map[char]) result += map[char];
+      else result += char;
+    }
+
+    const out = document.getElementById('output');
+    out.textContent = result || '...';
+    out.className = 'output ' + (result ? mode + 'd' : 'empty');
+  }
+
+  function clearAll() {
+    document.getElementById('input').value = '';
+    const out = document.getElementById('output');
+    out.textContent = 'Esperando input...';
+    out.className = 'output empty';
+  }
+
+  function copyResult() {
+    const text = document.getElementById('output').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = 'Copiar', 1500);
+    });
+  }
+
+  // Build table
+  const tableEl = document.getElementById('table');
+  const entries = Object.entries(cipher);
+  for (const [orig, enc] of entries) {
+    const div = document.createElement('div');
+    div.className = 'cipher-row';
+    div.innerHTML = `<span>${orig}</span><span class="arrow">↔</span><span>${enc}</span>`;
+    tableEl.appendChild(div);
+  }
+
+  // Auto-process on type
+  document.getElementById('input').addEventListener('input', () => {
+    const out = document.getElementById('output');
+    if (out.classList.contains('decoded')) process('decode');
+    else if (out.classList.contains('encoded')) process('encode');
+  });
+</script>
+</body>
+</html>
